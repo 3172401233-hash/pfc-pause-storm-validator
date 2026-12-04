@@ -1,0 +1,50 @@
+{
+  "name": "multi_priority_isolation",
+  "description": "同一链路承载 P3 与 P4：dst 的 P3 队列服务速率仅 5 B/tick 而注入 300 B/tick，持续过载触发 PFC 暂停并刷新；P4 使用端口默认服务速率 100 B/tick，注入仅 40 B/tick，始终不拥塞、不产生任何 pause。验证 PFC 按优先级独立门控。所有帧均为模拟。",
+  "steps": 50,
+  "tick_us": 1.0,
+  "control_blocking": true,
+  "ports": [
+    {
+      "port_id": "src",
+      "node": "H1",
+      "rate": 1000,
+      "priorities": [3, 4],
+      "xoff": 100000,
+      "xon": 10000,
+      "headroom": 1000000,
+      "pause_duration": 12,
+      "refresh_interval": 4
+    },
+    {
+      "port_id": "dst",
+      "node": "SW1",
+      "rate": 100,
+      "priorities": [3, 4],
+      "xoff": 80,
+      "xon": 20,
+      "headroom": 100000,
+      "pause_duration": 12,
+      "refresh_interval": 4,
+      "priority_configs": [
+        {
+          "priority": 3,
+          "rate": 5,
+          "xoff": 80,
+          "xon": 20,
+          "headroom": 100000,
+          "pause_duration": 12,
+          "refresh_interval": 4
+        }
+      ]
+    }
+  ],
+  "links": [
+    {"link_id": "l", "src": "src", "dst": "dst", "delay": 1}
+  ],
+  "injections": [
+    {"port": "src", "priority": 3, "bytes_per_tick": 300, "start": 0},
+    {"port": "src", "priority": 4, "bytes_per_tick": 40, "start": 0}
+  ],
+  "events": []
+}

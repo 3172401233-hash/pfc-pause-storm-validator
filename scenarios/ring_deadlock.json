@@ -1,0 +1,69 @@
+{
+  "name": "ring_pfc_deadlock_with_recovery",
+  "description": "4 端口环 r0->r1->r2->r3->r0，初始队列水位 300 而端口服务速率仅 50 B/tick，首 tick 后各队列仍高于 XOFF=100，t=0 即发出 pause，t=1 起门控全锁形成循环等待死锁，refresh 持续维持。r3 配有 300 B/tick 本地出口(sink)，t=0 该出口被拥塞置 0；t=40 链路恢复后 r3 先排空并发出 XON，恢复波按 r3->r2->r1->r0 解环，字节经 sink 排出。所有帧均为模拟。",
+  "steps": 90,
+  "tick_us": 1.0,
+  "control_blocking": true,
+  "ports": [
+    {
+      "port_id": "r0",
+      "node": "SW-A",
+      "rate": 50,
+      "priorities": [3],
+      "xoff": 100,
+      "xon": 40,
+      "headroom": 2000,
+      "pause_duration": 12,
+      "refresh_interval": 4,
+      "initial_water": {"3": 300}
+    },
+    {
+      "port_id": "r1",
+      "node": "SW-B",
+      "rate": 50,
+      "priorities": [3],
+      "xoff": 100,
+      "xon": 40,
+      "headroom": 2000,
+      "pause_duration": 12,
+      "refresh_interval": 4,
+      "initial_water": {"3": 300}
+    },
+    {
+      "port_id": "r2",
+      "node": "SW-C",
+      "rate": 50,
+      "priorities": [3],
+      "xoff": 100,
+      "xon": 40,
+      "headroom": 2000,
+      "pause_duration": 12,
+      "refresh_interval": 4,
+      "initial_water": {"3": 300}
+    },
+    {
+      "port_id": "r3",
+      "node": "SW-D",
+      "rate": 50,
+      "sink_rate": 300,
+      "priorities": [3],
+      "xoff": 100,
+      "xon": 40,
+      "headroom": 2000,
+      "pause_duration": 12,
+      "refresh_interval": 4,
+      "initial_water": {"3": 300}
+    }
+  ],
+  "links": [
+    {"link_id": "l01", "src": "r0", "dst": "r1", "delay": 1},
+    {"link_id": "l12", "src": "r1", "dst": "r2", "delay": 1},
+    {"link_id": "l23", "src": "r2", "dst": "r3", "delay": 1},
+    {"link_id": "l30", "src": "r3", "dst": "r0", "delay": 1}
+  ],
+  "injections": [],
+  "events": [
+    {"time": 0, "type": "congest", "target": "r3", "sink_rate": 0, "note": "r3 本地出口(上行/服务器)拥塞，sink 排空停止"},
+    {"time": 40, "type": "recover", "target": "r3", "note": "r3 出口链路恢复，sink_rate 回到 300 B/tick"}
+  ]
+}

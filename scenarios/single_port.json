@@ -1,0 +1,65 @@
+{
+  "name": "single_port_congestion_chain",
+  "description": "4 端口链：末端接收端口 DST 在 t=10 拥塞（排空速率置 0），PFC pause 逐跳向上传播形成风暴；t=45 链路/拥塞恢复，XON 逐跳回传，按根到上游顺序恢复。所有帧均为模拟。",
+  "steps": 80,
+  "tick_us": 1.0,
+  "control_blocking": true,
+  "ports": [
+    {
+      "port_id": "h1",
+      "node": "H1",
+      "rate": 1000,
+      "priorities": [3],
+      "xoff": 100000,
+      "xon": 10000,
+      "headroom": 1000000,
+      "pause_duration": 12,
+      "refresh_interval": 4
+    },
+    {
+      "port_id": "sw1",
+      "node": "SW1",
+      "rate": 1000,
+      "priorities": [3],
+      "xoff": 100,
+      "xon": 30,
+      "headroom": 4000,
+      "pause_duration": 12,
+      "refresh_interval": 4
+    },
+    {
+      "port_id": "sw2",
+      "node": "SW2",
+      "rate": 1000,
+      "priorities": [3],
+      "xoff": 100,
+      "xon": 30,
+      "headroom": 4000,
+      "pause_duration": 12,
+      "refresh_interval": 4
+    },
+    {
+      "port_id": "dst",
+      "node": "H2",
+      "rate": 1000,
+      "priorities": [3],
+      "xoff": 80,
+      "xon": 20,
+      "headroom": 4000,
+      "pause_duration": 12,
+      "refresh_interval": 4
+    }
+  ],
+  "links": [
+    {"link_id": "l0", "src": "h1", "dst": "sw1", "delay": 1},
+    {"link_id": "l1", "src": "sw1", "dst": "sw2", "delay": 1},
+    {"link_id": "l2", "src": "sw2", "dst": "dst", "delay": 1}
+  ],
+  "injections": [
+    {"port": "h1", "priority": 3, "bytes_per_tick": 200, "start": 0, "end": 60}
+  ],
+  "events": [
+    {"time": 10, "type": "congest", "target": "dst", "rate": 0, "note": "末端接收端口拥塞/下游停滞"},
+    {"time": 45, "type": "recover", "target": "dst", "note": "链路恢复，DST 排空速率恢复"}
+  ]
+}

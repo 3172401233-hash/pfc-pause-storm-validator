@@ -1,0 +1,41 @@
+{
+  "name": "headroom_exhaustion_control_blocked",
+  "description": "两端口链路 h->sw：sw 的 XOFF=60、headroom=30（硬限 90）。t=6 sw 拥塞停排，首个 pause 在水位 80 时成功发出；随后水位越过硬限、headroom 耗尽，周期性 refresh 控制帧被阻塞，上游 pause 超时后继续发送，造成持续丢包；t=26 恢复后排空并发出 XON。所有帧均为模拟。",
+  "steps": 45,
+  "tick_us": 1.0,
+  "control_blocking": true,
+  "ports": [
+    {
+      "port_id": "h",
+      "node": "H1",
+      "rate": 2000,
+      "priorities": [3],
+      "xoff": 5000,
+      "xon": 1000,
+      "headroom": 50000,
+      "pause_duration": 10,
+      "refresh_interval": 3
+    },
+    {
+      "port_id": "sw",
+      "node": "SW1",
+      "rate": 200,
+      "priorities": [3],
+      "xoff": 60,
+      "xon": 20,
+      "headroom": 30,
+      "pause_duration": 10,
+      "refresh_interval": 3
+    }
+  ],
+  "links": [
+    {"link_id": "l", "src": "h", "dst": "sw", "delay": 1}
+  ],
+  "injections": [
+    {"port": "h", "priority": 3, "bytes_per_tick": 40, "start": 0}
+  ],
+  "events": [
+    {"time": 6, "type": "congest", "target": "sw", "rate": 0, "note": "sw 出口拥塞，停止排空"},
+    {"time": 26, "type": "recover", "target": "sw", "note": "sw 链路恢复，排空速率回到 200 B/tick"}
+  ]
+}
